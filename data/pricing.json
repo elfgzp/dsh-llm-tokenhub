@@ -1,0 +1,253 @@
+{
+  "source": "https://cloud.tencent.com/document/product/1823/133811",
+  "sourceTitle": "Token Plan 个人版积分用量抵扣规则 · 三、积分抵扣价",
+  "fetchedAt": "2026-12-01",
+  "unit": "credits per 1,000,000 tokens",
+  "cnyPerCredit": 0.05,
+  "peakWindows": [
+    {
+      "days": "Mon-Fri",
+      "start": "09:00",
+      "end": "12:00"
+    },
+    {
+      "days": "Mon-Fri",
+      "start": "14:00",
+      "end": "18:00"
+    }
+  ],
+  "peakTimeZone": "Asia/Shanghai",
+  "models": {
+    "hy4-flash": {
+      "model": "Hy4 flash",
+      "exactModelId": "hy4-flash",
+      "flat": {
+        "list": {
+          "input": 10,
+          "output": 40,
+          "cacheRead": 0.4
+        },
+        "promo": {
+          "input": 5,
+          "output": 20,
+          "cacheRead": 0.2
+        }
+      }
+    },
+    "hy4": {
+      "model": "Hy4",
+      "exactModelId": "hy4",
+      "flat": {
+        "list": {
+          "input": 120,
+          "output": 360,
+          "cacheRead": 6
+        },
+        "promo": {
+          "input": 30,
+          "output": 90,
+          "cacheRead": 1.5
+        }
+      }
+    },
+    "hy4-preview": {
+      "model": "Hy4 preview（将于2026-12-07下线）",
+      "exactModelId": "hy4-preview",
+      "flat": {
+        "list": {
+          "input": 120,
+          "output": 360,
+          "cacheRead": 6
+        },
+        "promo": {
+          "input": 96,
+          "output": 198,
+          "cacheRead": 3.9
+        }
+      }
+    },
+    "deepseek-v4.1-flash-1017": {
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "exactModelId": "deepseek-v4.1-flash-1017",
+      "offPeak": {
+        "list": {
+          "input": 20,
+          "output": 80,
+          "cacheRead": 0.4
+        }
+      },
+      "peak": {
+        "list": {
+          "input": 40,
+          "output": 160,
+          "cacheRead": 0.8
+        }
+      }
+    },
+    "deepseek-v4-pro-0813": {
+      "model": "DeepSeek-V4-Pro 0813 正式版",
+      "exactModelId": "deepseek-v4-pro-0813",
+      "offPeak": {
+        "list": {
+          "input": 90,
+          "output": 270,
+          "cacheRead": 3
+        }
+      },
+      "peak": {
+        "list": {
+          "input": 180,
+          "output": 540,
+          "cacheRead": 6
+        }
+      }
+    },
+    "deepseek/deepseek-flash": {
+      "model": "DeepSeek-V4.1-Flash-1017 原厂直供",
+      "exactModelId": "deepseek/deepseek-flash",
+      "offPeak": {
+        "list": {
+          "input": 20,
+          "output": 80,
+          "cacheRead": 0.4
+        }
+      },
+      "peak": {
+        "list": {
+          "input": 40,
+          "output": 160,
+          "cacheRead": 0.8
+        }
+      }
+    },
+    "glm-5.4": {
+      "model": "GLM-5.4",
+      "exactModelId": "glm-5.4",
+      "flat": {
+        "list": {
+          "input": 160,
+          "output": 560,
+          "cacheRead": 40
+        }
+      }
+    },
+    "glm-5.3-flash": {
+      "model": "GLM-5.3-Flash",
+      "exactModelId": "glm-5.3-flash",
+      "flat": {
+        "list": {
+          "input": 16,
+          "output": 56,
+          "cacheRead": 4.6
+        },
+        "promo": {
+          "input": 11.2,
+          "output": 39.2,
+          "cacheRead": 3.22
+        }
+      }
+    },
+    "glm-5.3": {
+      "model": "GLM-5.3",
+      "exactModelId": "glm-5.3",
+      "flat": {
+        "list": {
+          "input": 160,
+          "output": 560,
+          "cacheRead": 40
+        },
+        "promo": {
+          "input": 88,
+          "output": 308,
+          "cacheRead": 22
+        }
+      }
+    },
+    "kimi-k3.1-pro": {
+      "model": "Kimi K3.1 Pro",
+      "exactModelId": "kimi-k3.1-pro",
+      "flat": {
+        "list": {
+          "input": 260,
+          "output": 1360,
+          "cacheRead": 26,
+          "cacheWrite": {
+            "5m": 260,
+            "1h": 520
+          }
+        },
+        "promo": {
+          "input": 234,
+          "output": 1224,
+          "cacheRead": 23.4,
+          "cacheWrite": {
+            "5m": 234,
+            "1h": 468
+          }
+        }
+      }
+    },
+    "kimi-k3": {
+      "model": "Kimi K3",
+      "exactModelId": "kimi-k3",
+      "flat": {
+        "list": {
+          "input": 400,
+          "output": 2000,
+          "cacheRead": 40,
+          "cacheWrite": {
+            "5m": 400,
+            "1h": 800
+          }
+        },
+        "promo": {
+          "input": 300,
+          "output": 1500,
+          "cacheRead": 30,
+          "cacheWrite": {
+            "5m": 300,
+            "1h": 600
+          }
+        }
+      }
+    },
+    "kimi-k2.7-code": {
+      "model": "Kimi K2.7 Code",
+      "exactModelId": "kimi-k2.7-code",
+      "flat": {
+        "list": {
+          "input": 130,
+          "output": 540,
+          "cacheRead": 26
+        },
+        "promo": {
+          "input": 104,
+          "output": 432,
+          "cacheRead": 20.8
+        }
+      }
+    },
+    "minimax-m3.1-flash": {
+      "model": "MiniMax-M3.1-Flash",
+      "exactModelId": "minimax-m3.1-flash",
+      "flat": {
+        "list": {
+          "input": 20,
+          "output": 80,
+          "cacheRead": 2
+        }
+      }
+    },
+    "mimo-v2.6-flash": {
+      "model": "MiMo-V2.6-Flash",
+      "exactModelId": "mimo-v2.6-flash",
+      "flat": {
+        "list": {
+          "input": 20,
+          "output": 40,
+          "cacheRead": 0.4
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# dsh-llm-tokenhub layer.
+# The host half observes llm/stream for the tencent-tokenhub route, prices each
+# call against the bundled credit table, reads package quota through the
+# TokenHub cloud API, and serves /tokenhub RPC. The client half (dsh.client
+# manifest) renders credit multipliers inside the model picker and the quota
+# ring beside the composer.
+- insert:
+    - id: llm-tokenhub
+      name: dsh-llm-tokenhub
