@@ -67,9 +67,17 @@ TokenHub 的接口**不返回任何倍率或积分信息**，这不是配置问�
 ```sh
 git clone https://github.com/elfgzp/dsh-llm-tokenhub
 cd dsh-llm-tokenhub
-pnpm install
+npm install                        # link: 安装时依赖从仓库真实路径解析，必须先装
 dsh plugin --profile desktop add .
 ```
+
+安装后**需要重启 DSH**：插件在宿主侧注册 RPC 路由与 `llm/stream` 监听，
+HMR 只热更新客户端半边，宿主侧的 `apply` 不会重新执行。
+
+> 若插件状态一直是 `inactive`，说明 `apply` 抛了异常。Loader 只在启动日志里
+> 打一行 `warning: N entry did not activate`，用
+> `dsh --profile <name> --port <port>` 前台启动即可看到具体原因 —— 这条路比
+> 反复重启猜要快得多。
 
 ## 配置项
 
