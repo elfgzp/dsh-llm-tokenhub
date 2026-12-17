@@ -34,7 +34,9 @@ const ReactStub = {
     // 函数组件（如 occupant 包着的 ModelLabel / Tooltip）立即求值，
     // 才能在无 react-dom 的情况下拿到真正渲染出的节点树。
     if (typeof type === 'function') {
-      try { return type(p); } catch { /* 组件抛错时保留壳节点，让断言报空 */ }
+      // 保留真实 React 的语义：组件渲染期抛错必须向上传播，
+      // 这样宿主 SlotErrorBoundary 才能捕获并触发 abdicate。
+      return type(p);
     }
     return { type, props: p };
   },
@@ -50,10 +52,11 @@ const ReactStub = {
 function loadLabelOccupant() {
   const source = fs.readFileSync(clientPath, 'utf8');
   let envelope = null;
+  const rpcCalls = [];
   const sandbox = {
     console: { log() {}, warn() {}, error() {} },
     document: { documentElement: { style: {} }, querySelector() { return null; } },
-    setInterval() { return 0; }, clearInterval() {},
+    setInterval() { return 0; }, clearInterval() {}, setTimeout(fn) { fn(); return 0; }, clearTimeout() {},
     Date, Promise, Object, Array, String, Number, Map, Set, JSON, Math, RegExp, Error, Symbol,
     window: { __ModuleLoader__: { load(e) { envelope = e; } } },
   };
@@ -65,16 +68,28 @@ function loadLabelOccupant() {
   const mod = envelope.factory((id) => id === 'react' ? ReactStub : {});
 
   let occupant = null;
+  let registerOptions = null;
   const ctx = {
     get(id) { return id === 'react' ? ReactStub : undefined; },
     slots: {
       inject(name, cb) { try { cb(); } catch { /* ignore */ } return () => {}; },
       register(options, component) {
-        if (options.name === 'conversation.input.model.label') occupant = component;
+        if (options.name === 'conversation.input.model.label') {
+          occupant = component;
+          registerOptions = options;
+        }
         return () => {};
       },
     },
-    connection: { rpc: { call: () => Promise.resolve(undefined) }, fetch: { register() {} } },
+    connection: {
+      rpc: {
+        call(channel, endpoint, payload) {
+          rpcCalls.push({ channel, endpoint, payload });
+          return Promise.resolve(undefined);
+        },
+      },
+      fetch: { register() {} },
+    },
     remote: {},
     effect(fn) { try { fn(); } catch { /* ignore */ } return () => {}; },
     logger: { info() {}, warn() {}, error() {} },
@@ -82,10 +97,11 @@ function loadLabelOccupant() {
   };
   mod.apply(ctx);
   assert.ok(typeof occupant === 'function', 'conversation.input.model.label 有 occupant');
-  return occupant;
+  return { occupant, rpcCalls, registerOptions };
 }
 
-const occupant = loadLabelOccupant();
+const harness = loadLabelOccupant();
+const { occupant, rpcCalls, registerOptions } = harness;
 
 const rows = [
   { provider: { id: 'tencent-tokenhub' }, model: { id: 'th-auto', name: 'Auto（网关自动选模）' }, fallback: undefined, group: '腾讯云 TokenHub' },
@@ -104,4 +120,43 @@ test('label occupant 对所有 provider 都渲染非空模型名（弹窗不空�
     const text = textOf(el).trim();
     assert.ok(text.length > 0, `${row.group} / ${row.model.name}: 模型名不得为空`);
   }
+});
+
+test('模型名/id/fallback 全空时抛受控 Error 触发官方 abdicate 让位', () => {
+  rpcCalls.length = 0;
+  const empty = { provider: { id: '' }, model: { id: '', name: '' }, fallback: undefined, placement: 'trigger' };
+  assert.throws(() => occupant(empty), (error) => {
+    assert.ok(error instanceof Error, '抛出的是 Error（宿主 SlotErrorBoundary 才能捕获）');
+    assert.equal(error.code, 'DSH_LABEL_ABDICATE_NO_NAME');
+    assert.match(error.message, /abdicate: no name available/);
+    return true;
+  });
+  // abdicate 上报：stage 与结构化 detail 都在，且异常行不被节流。
+  const abdicateCalls = rpcCalls.filter(c =>
+    c.endpoint === 'report' && c.payload && c.payload.stage === 'popup-row-render-abdicated');
+  assert.equal(abdicateCalls.length, 1, '抛错时上报一次 popup-row-render-abdicated');
+  const detail = abdicateCalls[0].payload.detail;
+  assert.equal(detail.winner, 'dsh-llm-tokenhub');
+  assert.equal(detail.hasName, false);
+  assert.equal(typeof detail.at, 'number');
+});
+
+test('只有 model.id（name 空）也能画名字，绝不抛错让位', () => {
+  const onlyId = { provider: { id: 'x' }, model: { id: 'fallback-id', name: '' }, fallback: undefined };
+  const el = occupant(onlyId);
+  assert.notEqual(el, undefined);
+  assert.ok(textOf(el).includes('fallback-id'), '用 model.id 兜底出文字');
+});
+
+test('正常模型（含倍率/徽章行）连续渲染不抛错、不误报 abdicate', () => {
+  rpcCalls.length = 0;
+  for (const row of rows) assert.doesNotThrow(() => occupant(row));
+  const abdicates = rpcCalls.filter(c => c.payload && c.payload.stage === 'popup-row-render-abdicated');
+  assert.equal(abdicates.length, 0, '正常渲染绝不上报 abdicate');
+});
+
+test('注册使用单一 priority，保证 single 槽 winner 稳定', () => {
+  assert.ok(registerOptions, 'label 槽有注册 entry');
+  assert.equal(registerOptions.name, 'conversation.input.model.label');
+  assert.equal(typeof registerOptions.priority, 'number');
 });
