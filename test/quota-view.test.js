@@ -32,7 +32,7 @@ test('exports detached, allowlisted, short-lived windows without fetching creden
   const view = createQuotaView(() => cache);
   const { service } = view;
   t.after(() => view.dispose());
-  assert.deepEqual(Object.keys(service).sort(), ['onUpdate', 'snapshot']);
+  assert.deepEqual(Object.keys(service).sort(), ['health', 'onUpdate', 'snapshot']);
   assert.deepEqual(service.snapshot(), { pools: [] });
   assert.equal(fetch.mock.callCount(), 0);
   cache = await fetchQuota({});
@@ -152,3 +152,22 @@ test('an invalidated in-flight read cannot publish a former subscription', async
   await old;
   assert.deepEqual(service.snapshot(), { pools: [] });
 });
+
+test('reports a closed list of unavailable reasons without exposing the API response',async()=>{
+  const {createQuotaView}=await import('../lib/quota-view.js')
+  let state
+  const view=createQuotaView(()=>state)
+  assert.equal(view.service.health(),'pending')
+  state={missingCredentials:true,error:'private'}
+  assert.equal(view.service.health(),'unconfigured')
+  state={available:false,packages:[{error:'private'}]}
+  assert.equal(view.service.health(),'failed')
+  state={available:false,packages:[{PackageStatus:'STOPPED'}]}
+  assert.equal(view.service.health(),'inactive')
+  state={available:true,readAt:Date.now()-300010,packages:[]}
+  assert.equal(view.service.health(),'expired')
+  state={available:true,readAt:Date.now(),source:'cloud-api',packages:[{productType:'personal',balanceVerified:true,remaining:3}]}
+  assert.equal(view.service.health(),'ready')
+  view.dispose()
+  assert.equal(view.service.health(),'detached')
+})
