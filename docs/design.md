@@ -28,7 +28,7 @@ all-or-nothing 的），把用户的整个模型列表弄挂。
 
 ## 为什么用 `/api` intercept 而不是自建频道
 
-参考实现 `dsh-llm-tencent-intranet` 用 `connection.rpc.handle('/tencent-intranet', ...)`
+早期试验用 `connection.rpc.handle('/example-provider', ...)`
 自建频道。这条路在当前 DSH 版本上**不通**：`rpc.handle` 会把频道注册成
 webServer 路由，但 `host-frontend-static` 的 fallback 先于它匹配，实测表现为
 POST 一律 `405 Method Not Allowed`，且响应头是 `allow: GET, HEAD`（静态资源的
